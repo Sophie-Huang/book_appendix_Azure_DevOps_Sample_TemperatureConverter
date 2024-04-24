@@ -17,6 +17,6 @@
 @if (Model.Result.HasValue)
 {
     <div class="alert alert-success mt-3">
-        <strong>Result:</strong> @Model.Result.Value.ToString("0.00") Fahrenheit
+        <strong>@Model.Celsius</strong> Celsius is equal to <strong> @Model.Result.Value.ToString("0.00") Fahrenheit
     </div>
 }

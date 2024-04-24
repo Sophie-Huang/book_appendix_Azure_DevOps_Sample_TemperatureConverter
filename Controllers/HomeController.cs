@@ -23,14 +23,49 @@ public class HomeController : Controller
         return View();
     }
 
+    [HttpGet]
     public IActionResult CelsiusToFahrenheit()
     {
+
         var model = new CelsiusToFahrenheitModel
-            {
-                Celsius = 0
-            };
-            model.ConvertToFahrenheit();
-            return View(model);
+        {
+            Celsius = 0
+        };
+        model.ConvertToFahrenheit();
+        return View(model);
+    }
+
+    [HttpPost]
+    public IActionResult CelsiusToFahrenheit(double celsius)
+    {
+        var model = new CelsiusToFahrenheitModel
+        {
+            Celsius = celsius
+        };
+        model.ConvertToFahrenheit();
+        return View(model);
+    }
+
+    [HttpGet]
+    public IActionResult FahrenheitToCelsius()
+    {
+        var model = new FahrenheitToCelsiusModel
+        {
+            Fahrenheit = 0
+        };
+        model.ConvertToCelsius();
+        return View(model);
+    }
+
+    [HttpPost]
+    public IActionResult FahrenheitToCelsius(double fahrenheit)
+    {
+        var model = new FahrenheitToCelsiusModel
+        {
+            Fahrenheit = fahrenheit
+        };
+        model.ConvertToCelsius();
+        return View(model);
     }
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]

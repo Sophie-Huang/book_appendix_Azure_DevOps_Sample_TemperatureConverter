@@ -1,0 +1,20 @@
+
+@using TemperatureConverter.Models
+@model FahrenheitToCelsiusModel
+
+<h2>Fahrenheit to Celsius Converter</h2>
+
+<form method="post">
+    <div class="form-group">
+        <label for="fahrenheit">Enter Fahrenheit:</label>
+        <input type="text" id="fahrenheit" name="fahrenheit" class="form-control" />
+    </div>
+    <button type="submit" class="btn btn-primary">Convert</button>
+</form>
+
+@if (Model.Result.HasValue)
+{
+    <div class="alert alert-success mt-3">
+        <strong>@Model.Fahrenheit</strong> Fahrenheit is equal to <strong> @Model.Result.Value.ToString("0.00") </strong> Celsius.
+    </div>
+}
