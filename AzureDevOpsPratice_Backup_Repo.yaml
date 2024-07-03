@@ -1,0 +1,29 @@
+schedules:
+- cron: "32 23 * * *"  #每天UTC+8 07:32執行
+  displayName: "Backup Azure Repo"
+  branches: #指定分支
+    include:
+    - '*'
+  always: true #強制執行
+
+trigger: none
+
+stages:
+  - stage: Backup  
+    displayName: 'Backup'
+    jobs:
+      - job: Backup
+        displayName: 'Backup'
+        workspace:
+          clean: all
+        pool:
+          name: 'Default'
+        steps:
+        - checkout: self
+          persistCredentials: true
+          fetchDepth: 0 #取得所有歷史紀錄
+        - powershell: | #執行powershell指令，將repo壓縮成zip檔，並根據當下時間命名後傳至指定路徑
+            $date = Get-Date -Format "yyyyMMddHHmmss"
+            $zipFileName = "D:/Repo_Backup/Repo_Backup_$date.zip"
+            Compress-Archive -Path "$(Build.SourcesDirectory)" -DestinationPath $zipFileName
+          displayName: "Zip Repo Backup"

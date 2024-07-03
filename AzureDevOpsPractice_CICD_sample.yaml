@@ -1,0 +1,45 @@
+trigger:
+  branches:
+    include:
+      - main  #當main branch 變更時就會觸發
+  paths:
+    exclude:
+      - AzureDevOpsPractice_CICD_VM_sample.yaml  #預防修改另外一個pipeline yaml 時也觸發，列排外
+      - AzureDevOpsPratice_Backup_Repo.yaml  #排除備份repo的腳本
+
+variables:
+  webAppName: 'AzureDevOpsPractice'
+  azureSubscription: 'Azure_DevOps_Practice_RG_APPService_JPEast'
+
+stages:
+  - stage: BuildAndPublish
+    displayName: 'Build and Publish'
+    jobs:
+      - job: Build
+        displayName: 'Build'
+        pool:
+          vmImage: 'windows-latest'  #指定使用MS-hosted agent windows-2022
+        steps:
+          - task: UseDotNet@2  #指定使用.NET 6 sdk
+            displayName: 'Use .NET 6'
+            inputs:
+              packageType: 'sdk'
+              version: '6.x'
+          - task: DotNetCoreCLI@2  #dotnet restore
+            displayName: 'Restore'
+            inputs:
+              command: 'restore'
+              projects: '**/*.csproj'
+          - task: DotNetCoreCLI@2  #dotnet publish
+            displayName: 'Publish'
+            inputs:
+              command: 'publish'
+              projects: '**/*.csproj'
+              arguments: '--configuration Release --output $(Build.ArtifactStagingDirectory)'
+          - task: AzureWebApp@1  #佈署到APP Service 
+            displayName: 'Azure Web App Deploy: $(webAppName)'
+            inputs:
+              azureSubscription: '$(azureSubscription)'
+              appName: '$(webAppName)'
+              package: '$(Build.ArtifactStagingDirectory)/**/*.zip'
+              deploymentMethod: 'auto'

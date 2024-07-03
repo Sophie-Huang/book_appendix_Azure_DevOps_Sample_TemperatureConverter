@@ -1,0 +1,78 @@
+trigger:
+  branches:
+    include:
+      - main  #當main branch 更新時會被驅動
+  paths:
+    exclude:
+      - AzureDevOpsPractice_CICD_sample.yaml  #排除APP Service的腳本異動
+      - AzureDevOpsPratice_Backup_Repo.yaml  #排除備份repo的腳本
+
+variables:
+  - name: 'system.debug'  #debug模式開啟
+    value: true
+
+stages:
+  - stage: BuildAndPublish  #編譯並發布成品至pipeline artifact
+    displayName: 'Build and Publish'
+    jobs:
+      - job: Build
+        displayName: 'Build'
+        pool:
+          vmImage: 'windows-latest'  #選擇 MS-hosted agent 指定為windows-2022 image
+        steps:
+          - task: UseDotNet@2   #指定使用.NET 6
+            displayName: 'Use .NET 6'
+            inputs:
+              packageType: 'sdk'
+              version: '6.x'
+          - task: DotNetCoreCLI@2  #還原Project中的nuget套件
+            displayName: 'Restore'
+            inputs:
+              command: 'restore'
+              projects: '**/*.csproj'
+          - task: DotNetCoreCLI@2  #編譯並發布artifact
+            displayName: 'Publish'
+            inputs:
+              command: 'publish'
+              projects: '**/*.csproj'
+              arguments: '--configuration Release --output $(Build.ArtifactStagingDirectory)'
+          - task: PublishPipelineArtifact@1  #將發布後的artifact，上傳至pipeline artifact
+            displayName: 'Publish Artifact'
+            inputs:
+              targetPath: '$(Build.ArtifactStagingDirectory)'
+              artifact: 'drop'
+  - stage: Deploy  #佈署至VM的IIS階段
+    displayName: 'Deploy'
+    dependsOn: BuildAndPublish #依賴前一階段BuildAndPublish
+    jobs:
+      - deployment: DeployWebApp
+        displayName: 'Deploy Web App'
+        environment: 
+          name: 'VM_SIT'  #呼叫前一章節註冊在pipeline -> Environment ->VM_SIT (共一台伺服器)
+          resourceType: 'VirtualMachine' #標的類型為虛擬機器
+        strategy:
+          runOnce:  #佈署策略，單次全佈署
+            deploy:
+              steps:
+                - task: DownloadPipelineArtifact@2  #將前一階段pipeline artifact 產物進行下載
+                  displayName: 'Download Artifact'
+                  inputs:
+                    buildType: 'current'
+                    artifactName: 'drop'
+                    targetPath: '$(System.DefaultWorkingDirectory)'
+                
+                - task: extractFiles@1  #解開前一階段pipeline artifact zip到指定目錄
+                  displayName: 'Extract Files'
+                  inputs:
+                    archiveFilePatterns: '$(System.DefaultWorkingDirectory)\s.zip'
+                    destinationFolder: '$(System.DefaultWorkingDirectory)\publish'
+                    cleanDestinationFolder: true
+                    overwriteExistingFiles: true
+                - task: IISWebAppDeploymentOnMachineGroup@0  #佈署至主機IIS 的Default Web Site
+                  displayName: 'Deploy to IIS'
+                  inputs:
+                    WebsiteName: 'Default Web Site'
+                    package: '$(System.DefaultWorkingDirectory)\publish'
+                    TakeAppOfflineFlag: true
+                    VirtualApplication: ''
+   

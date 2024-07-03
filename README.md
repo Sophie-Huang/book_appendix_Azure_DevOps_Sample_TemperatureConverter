@@ -23,10 +23,24 @@ dotnet run
 
 你應該會看到以下畫面：
 
-![alt text](dotnetrun.png)
+![alt text](images/dotnetrun.png)
 
 接著將圈起來的這個部分，複製貼上到你的瀏覽器中，應該會看到以下畫面：
 
-![alt text](website.png)
+![alt text](images/website.png)
+
+## 如何發布這個專案
+如果你要發布的目錄為d:/test，請執行以下指令。
+```
+dotnet publish -o d:/test 
+```
+
+你應該會看到以下畫面被執行。
+![dotnetpublish](images/dotnetpublish.png)
+
+切到那個目標目錄，你就會看到以下畫面：
+![publish_ditrctory](images/publish_ditrctory.png)
+
+你就完成發布了。
 
 **Enjoy it!!!**
