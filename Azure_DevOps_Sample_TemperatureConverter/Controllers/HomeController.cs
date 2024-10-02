@@ -10,6 +10,7 @@ public class HomeController : Controller
 
     public HomeController(ILogger<HomeController> logger)
     {
+        //模擬修復登入錯誤
         _logger = logger;
     }
 

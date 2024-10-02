@@ -4,8 +4,7 @@ trigger:
       - main  #當main branch 更新時會被驅動
   paths:
     exclude:
-      - AzureDevOpsPractice_CICD_sample.yaml  #排除APP Service的腳本異動
-      - AzureDevOpsPratice_Backup_Repo.yaml  #排除備份repo的腳本
+      - '**/*.yaml'  #排除所有yaml檔案
 
 variables:
   - name: 'system.debug'  #debug模式開啟
@@ -41,6 +40,7 @@ stages:
             inputs:
               targetPath: '$(Build.ArtifactStagingDirectory)'
               artifact: 'drop'
+              name: 'Azure_DevOps_Sample_TemperatureConverter'  #指定artifact名稱
   - stage: Deploy  #佈署至VM的IIS階段
     displayName: 'Deploy'
     dependsOn: BuildAndPublish #依賴前一階段BuildAndPublish
@@ -64,7 +64,7 @@ stages:
                 - task: extractFiles@1  #解開前一階段pipeline artifact zip到指定目錄
                   displayName: 'Extract Files'
                   inputs:
-                    archiveFilePatterns: '$(System.DefaultWorkingDirectory)\s.zip'
+                    archiveFilePatterns: '$(System.DefaultWorkingDirectory)\Azure_DevOps_Sample_TemperatureConverter.zip'
                     destinationFolder: '$(System.DefaultWorkingDirectory)\publish'
                     cleanDestinationFolder: true
                     overwriteExistingFiles: true

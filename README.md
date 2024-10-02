@@ -2,6 +2,21 @@
 
 這是一個使用 .NET 6 撰寫的溫度轉換示範專案。
 
+## 目錄結構說明
+```markdwn
+├──Azure_DevOps_Sample_TemperatureConverter (MVC 網站資料夾)
+│   └──Models
+│        ├──CelsiusToFahrenheitModel.cs (攝氏轉華氏的Method)
+│        └──FahrenheitToCelsiusModel.cs (華氏轉攝氏的Method)
+├──Azure_DevOps_Sample_TemperatureConverter.Tests (測試專案資料夾)
+│   ├──CelsiusToFahrenheitModelTest.cs (攝氏轉華氏的測試)
+│   └──FahrenheitToCelsiusModelTest.cs (華氏轉攝氏的測試)
+├──images (readme.md的相關圖檔資料夾)
+├──pipelines (協作開始的相關pipelines資料夾)
+├──README.md
+└──TemperatureConverter.sln(方案檔，包含了各專案的資訊)
+```
+
 ## 如何進行 Git Clone
 
 要複製這個專案，請執行以下命令：

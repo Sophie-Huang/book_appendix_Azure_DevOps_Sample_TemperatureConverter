@@ -11,7 +11,11 @@ namespace TemperatureConverter.Models
         // 轉換方法
         public void ConvertToFahrenheit()
         {
+            // Result = ACelsius * 9.0 / 5.0 + 32;
+            // 上面那行是刻意寫錯的，目的是為了讓編譯器報錯 
             Result = Celsius * 9.0 / 5.0 + 32;
+            // 上面那行是刻意寫錯的，目的是為了讓編譯器報錯
+            // Result = Celsius * 9.0 / 5.0 + 32;
         }
     }
 }

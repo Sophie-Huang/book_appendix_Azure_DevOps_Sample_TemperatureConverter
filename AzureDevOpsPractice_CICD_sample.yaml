@@ -4,8 +4,7 @@ trigger:
       - main  #當main branch 變更時就會觸發
   paths:
     exclude:
-      - AzureDevOpsPractice_CICD_VM_sample.yaml  #預防修改另外一個pipeline yaml 時也觸發，列排外
-      - AzureDevOpsPratice_Backup_Repo.yaml  #排除備份repo的腳本
+      - '**/*.yaml'  #排除所有yaml檔案
 
 variables:
   webAppName: 'AzureDevOpsPractice'
@@ -35,7 +34,7 @@ stages:
             inputs:
               command: 'publish'
               projects: '**/*.csproj'
-              arguments: '--configuration Release --output $(Build.ArtifactStagingDirectory)'
+              arguments: '-r win10-x86 --no-self-contained  --configuration Release --output $(Build.ArtifactStagingDirectory)'
           - task: AzureWebApp@1  #佈署到APP Service 
             displayName: 'Azure Web App Deploy: $(webAppName)'
             inputs:

@@ -1,0 +1,38 @@
+openapi: 3.0.0
+info:
+  title: Celsius to Fahrenheit Conversion API
+  version: 1.0.0
+servers:
+  - url: http://api.example.com
+paths:
+  /convert:
+    post:
+      summary: Convert Celsius to Fahrenheit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                celsius:
+                  type: number
+                  description: Temperature in Celsius
+      responses:
+        '200':
+          description: Successful conversion
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  fahrenheit:
+                    type: number
+                    description: Temperature in Fahrenheit
+      security:
+        - basicAuth: []
+components:
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
