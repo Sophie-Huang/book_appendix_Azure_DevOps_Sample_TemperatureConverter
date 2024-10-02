@@ -1,0 +1,33 @@
+trigger: none  #不需要觸發器，因為是Pull Request的時候觸發
+
+stages:
+  - stage: PreBuild  #確保Pull Request的時候可以編譯過關
+    displayName: 'PreBuild'
+    jobs:
+      - job: Build
+        displayName: 'Build'
+        pool:
+          vmImage: 'windows-latest'  #選擇 MS-hosted agent 指定為windows-2022 image
+        steps:
+          - task: UseDotNet@2   #指定使用.NET 6
+            displayName: 'Use .NET 6'
+            inputs:
+              packageType: 'sdk'
+              version: '6.x'
+          - task: DotNetCoreCLI@2  #還原Project中的nuget套件
+            displayName: 'Restore'
+            inputs:
+              command: 'restore'
+              projects: '**/*.csproj'
+          - task: DotNetCoreCLI@2  #編譯並發布artifact
+            displayName: 'Build'
+            inputs:
+              command: 'build'
+              projects: '**/*.csproj'
+              arguments: '--configuration debug'
+          - task: DotNetCoreCLI@2  #執行單元測試
+            displayName: 'Test'
+            inputs:
+              command: 'test'
+              projects: '**/*.csproj'
+              arguments: '--configuration debug'

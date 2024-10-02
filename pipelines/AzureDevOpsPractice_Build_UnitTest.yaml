@@ -1,0 +1,48 @@
+trigger:
+  branches:
+    include:
+      - main  #當main branch 更新時會被驅動
+  paths:
+    exclude:
+      - '**/*.yaml'  #排除所有yaml檔案
+
+variables:
+  - name: 'system.debug'  #debug模式開啟
+    value: false
+
+stages:
+  - stage: Build_TestAndPublish  #編譯並發布成品至pipeline artifact
+    displayName: 'Build and Publish'
+    jobs:
+      - job: Build
+        displayName: 'Build'
+        pool:
+          vmImage: 'windows-latest'  #選擇 MS-hosted agent 指定為windows-2022 image
+        steps:
+          - task: UseDotNet@2   #指定使用.NET 6
+            displayName: 'Use .NET 6'
+            inputs:
+              packageType: 'sdk'
+              version: '6.x'
+          - task: DotNetCoreCLI@2  #還原Project中的nuget套件
+            displayName: 'Restore'
+            inputs:
+              command: 'restore'
+              projects: '**/*.csproj'
+          - task: DotNetCoreCLI@2  #編譯並發布artifact
+            displayName: 'Publish'
+            inputs:
+              command: 'publish'
+              projects: '**/*.csproj'
+              arguments: '--configuration Release --output $(Build.ArtifactStagingDirectory)'
+          - task: DotNetCoreCLI@2  #執行單元測試
+            displayName: 'Test'
+            inputs:
+              command: 'test'
+              projects: '**/*.csproj'
+              arguments: '--configuration debug'
+          - task: PublishPipelineArtifact@1  #將發布後的artifact，上傳至pipeline artifact
+            displayName: 'Publish Artifact'
+            inputs:
+              targetPath: '$(Build.ArtifactStagingDirectory)'
+              artifact: 'drop'
